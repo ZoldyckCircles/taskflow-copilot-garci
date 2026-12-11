@@ -25,6 +25,7 @@ import java.util.List;
 import java.util.Optional;
 
 import static org.hamcrest.Matchers.matchesPattern;
+import static org.hamcrest.Matchers.nullValue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doThrow;
@@ -86,6 +87,28 @@ class TaskControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(2))
                 .andExpect(jsonPath("$[0].title").value("Primera"));
+    }
+
+    @Test
+    void getOverdueTasks_retorna200ConLaTarea() throws Exception {
+        when(taskService.vencidas()).thenReturn(List.of(
+                tarea(7L, "Tarea vencida", TaskStatus.IN_PROGRESS)));
+
+        mockMvc.perform(get("/tasks/overdue"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].id").value(7))
+                .andExpect(jsonPath("$[0].title").value("Tarea vencida"));
+    }
+
+    @Test
+    void getUnassignedTasks_retorna200ConIdYAssigneeNulo() throws Exception {
+        when(taskService.sinResponsable()).thenReturn(List.of(
+                tareaSinResponsable(8L, "Pendiente de asignación", TaskStatus.TODO)));
+
+        mockMvc.perform(get("/tasks/unassigned"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].id").value(8))
+                .andExpect(jsonPath("$[0].assigneeId").value(nullValue()));
     }
 
     @Test
@@ -190,4 +213,13 @@ class TaskControllerTest {
             throw new IllegalStateException("dato de prueba inválido", e);
         }
     }
+
+    private Task tareaSinResponsable(Long id, String title, TaskStatus status) {
+        try {
+            return new Task(id, title, "desc", status, Priority.MED, 1L, null, null);
+        } catch (TaskValidationException e) {
+            throw new IllegalStateException("dato de prueba inválido", e);
+        }
+    }
+
 }
