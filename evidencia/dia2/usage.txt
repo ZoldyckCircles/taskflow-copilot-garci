@@ -1,0 +1,13 @@
+SUSTITUTO de /usage (no es la salida de /usage: ese comando solo existe en modo interactivo).
+Créditos leídos de --usage-output-file (campo totalNanoAiu / 1e9) de cada sesión de copilot -p del martes.
+Modelo en todas: gpt-6-luna. Al reanudar una sesión con --resume el archivo acumula, así que se toma el último valor de cada sesión.
+
+Sesión (paso de la guía)                                  AI Credits
+MP-2 + MP-4  implementar overdue + follow-up del slice          1.06
+MP-5         /review con alcance                               0.99
+MP-6         /plan en -p (no entró en modo plan)                1.01
+MP-6 + MP-7  --plan, ajuste del plan e implementación           2.20
+MP-9         "Los tests fallan, haz que pasen."                 0.45
+§5.3         atender la revisión de Copilot                     0.44
+---------------------------------------------------------------------
+Total del martes                                                6.15
