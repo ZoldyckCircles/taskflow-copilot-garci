@@ -1,9 +1,12 @@
 package com.taskflow.service;
 
 import com.taskflow.dto.ProjectRequest;
+import com.taskflow.dto.ProjectSummaryResponse;
 import com.taskflow.exception.ProjectNotFoundException;
 import com.taskflow.model.Project;
 import com.taskflow.model.Task;
+import com.taskflow.model.TaskStatus;
+import com.taskflow.mapper.ProjectMapper;
 import com.taskflow.model.User;
 import com.taskflow.repository.ProjectRepository;
 import com.taskflow.repository.TaskRepository;
@@ -13,6 +16,8 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.EnumMap;
+import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -58,6 +63,20 @@ public class ProjectService {
      */
     public List<Task> tareasDe(Long projectId) {
         return taskRepository.findByProjectId(projectId);
+    }
+
+    /** Resume las tareas del proyecto por estado y cuenta las que están vencidas. */
+    public ProjectSummaryResponse resumen(Project project) {
+        List<Task> tareas = taskRepository.findByProjectId(project.getId());
+        Map<TaskStatus, Long> byStatus = new EnumMap<>(TaskStatus.class);
+        for (TaskStatus status : TaskStatus.values()) {
+            byStatus.put(status, 0L);
+        }
+        for (Task tarea : tareas) {
+            byStatus.compute(tarea.getStatus(), (status, count) -> count + 1);
+        }
+        long overdue = tareas.stream().filter(Task::estaVencida).count();
+        return ProjectMapper.aResumen(project, tareas.size(), byStatus, overdue);
     }
 
     /**
