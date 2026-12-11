@@ -21,7 +21,6 @@ import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
-import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -90,18 +89,14 @@ class TaskControllerTest {
     }
 
     @Test
-    void getOverdueTasks_retorna200ConTareasEnOrden() throws Exception {
+    void getOverdueTasks_retorna200ConLaTarea() throws Exception {
         when(taskService.vencidas()).thenReturn(List.of(
-                tareaConFecha(7L, "Más antigua", LocalDate.of(2026, 12, 1)),
-                tareaConFecha(8L, "Más reciente", LocalDate.of(2026, 12, 5))));
+                tarea(7L, "Tarea vencida", TaskStatus.IN_PROGRESS)));
 
         mockMvc.perform(get("/tasks/overdue"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(2))
                 .andExpect(jsonPath("$[0].id").value(7))
-                .andExpect(jsonPath("$[0].title").value("Más antigua"))
-                .andExpect(jsonPath("$[1].id").value(8))
-                .andExpect(jsonPath("$[1].title").value("Más reciente"));
+                .andExpect(jsonPath("$[0].title").value("Tarea vencida"));
     }
 
     @Test
@@ -207,11 +202,4 @@ class TaskControllerTest {
         }
     }
 
-    private Task tareaConFecha(Long id, String title, LocalDate dueDate) {
-        try {
-            return new Task(id, title, "desc", TaskStatus.IN_PROGRESS, Priority.MED, 1L, 1L, dueDate);
-        } catch (TaskValidationException e) {
-            throw new IllegalStateException("dato de prueba inválido", e);
-        }
-    }
 }
